@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wireframe — Sistema de Alerta de Risco Escolar</title>
+<style>
+  :root{
+    --ink:#1B2A4A; --navy:#16243F; --teal:#1C7293; --paper:#F4F6F9;
+    --line:#C9D2E0; --gray:#E7ECF3; --muted:#5C6B85; --white:#fff;
+    --green:#2E9E5B; --amber:#C98A00; --amberbg:#FBEFD3; --greenbg:#E1F2E7;
+    --red:#D64545; --redbg:#FBE3E3;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:#DCE2EC; color:var(--ink);
+    font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wf-ribbon{
+    position:fixed; top:14px; left:-46px; transform:rotate(-45deg);
+    background:#33415C; color:#fff; font-size:12px; font-weight:700;
+    letter-spacing:1px; padding:6px 60px; z-index:50; box-shadow:0 2px 6px rgba(0,0,0,.2);
+  }
+  .frame{
+    max-width:1120px; margin:34px auto; background:var(--paper);
+    border:1px solid var(--line); border-radius:14px; overflow:hidden;
+    box-shadow:0 10px 40px rgba(20,30,50,.16);
+  }
+  .browserbar{
+    background:#EDF1F6; border-bottom:1px solid var(--line);
+    padding:11px 16px; display:flex; align-items:center; gap:8px;
+  }
+  .dot{width:12px; height:12px; border-radius:50%; background:#CFD8E3;}
+  .urlbox{
+    flex:1; margin-left:12px; background:#fff; border:1px solid var(--line);
+    border-radius:8px; padding:7px 14px; color:var(--muted); font-size:14px;
+  }
+  .screen{display:none; min-height:560px;}
+  .screen.active{display:block;}
+
+  /* ---------- App header ---------- */
+  .appbar{
+    background:var(--navy); color:#fff; display:flex; align-items:center;
+    justify-content:space-between; padding:16px 26px;
+  }
+  .appbar .brand{display:flex; align-items:center; gap:12px; font-size:19px; font-weight:700;}
+  .brand .mark{width:30px; height:30px; border-radius:7px; background:var(--teal);
+    display:flex; align-items:center; justify-content:center; font-size:16px;}
+  .appbar .who{display:flex; align-items:center; gap:18px; font-size:16px;}
+  .appbar .who .name{color:#CADCFC;}
+  .btn-sair{
+    background:#33415C; color:#fff; border:0; border-radius:8px;
+    padding:11px 20px; font-size:16px; font-weight:600; cursor:pointer;
+  }
+
+  /* ---------- Generic content ---------- */
+  .body{padding:30px 40px 44px;}
+  h1.page{font-size:32px; margin:0 0 6px;}
+  .sub{font-size:18px; color:var(--muted); margin:0 0 26px;}
+
+  /* ---------- Login ---------- */
+  .login-wrap{display:flex; align-items:center; justify-content:center; padding:60px 20px 80px;}
+  .login-card{
+    width:440px; background:#fff; border:1px solid var(--line); border-radius:14px;
+    padding:38px 40px 42px; box-shadow:0 6px 20px rgba(20,30,50,.08);
+  }
+  .logo-ph{
+    height:74px; border:2px dashed var(--line); border-radius:10px; background:var(--gray);
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    color:var(--muted); font-weight:700; font-size:18px; margin-bottom:26px; padding:0 14px;
+  }
+  label.big{display:block; font-size:18px; font-weight:700; margin:0 0 8px;}
+  .field{
+    width:100%; height:56px; border:2px solid var(--line); border-radius:10px;
+    background:#fff; padding:0 16px; font-size:18px; color:var(--ink); margin-bottom:22px;
+  }
+  .field.ph{color:var(--muted); display:flex; align-items:center;}
+  .btn-primary{
+    display:block; width:100%; background:var(--teal); color:#fff; border:0;
+    border-radius:10px; padding:18px; font-size:20px; font-weight:700; cursor:pointer;
+  }
+  .help{font-size:15px; color:var(--muted); text-align:center; margin:20px 0 0; line-height:1.5;}
+
+  /* ---------- Filters ---------- */
+  .filters{display:flex; gap:16px; flex-wrap:wrap; margin-bottom:26px;}
+  .selectbox{
+    background:#fff; border:2px solid var(--line); border-radius:10px;
+    padding:12px 18px; font-size:17px; min-width:200px; display:flex;
+    align-items:center; justify-content:space-between; gap:16px; cursor:pointer;
+  }
+  .selectbox .lbl{color:var(--muted); font-size:14px;}
+  .selectbox .val{font-weight:700;}
+  .selectbox .car{color:var(--muted);}
+
+  /* ---------- Stat cards ---------- */
+  .stats{display:flex; gap:18px; margin-bottom:32px; flex-wrap:wrap;}
+  .stat{
+    flex:1; min-width:210px; background:#fff; border:1px solid var(--line);
+    border-radius:12px; padding:22px 24px; border-left:10px solid var(--muted);
+  }
+  .stat.red{border-left-color:var(--red);}
+  .stat.amber{border-left-color:var(--amber);}
+  .stat.green{border-left-color:var(--green);}
+  .stat .num{font-size:46px; font-weight:800; line-height:1;}
+  .stat.red .num{color:var(--red);} .stat.amber .num{color:var(--amber);} .stat.green .num{color:var(--green);}
+  .stat .cap{font-size:18px; font-weight:700; margin-top:8px;}
+  .stat .cap small{display:block; font-weight:500; color:var(--muted); font-size:14px; margin-top:2px;}
+
+  /* ---------- School list ---------- */
+  .section-title{font-size:22px; font-weight:700; margin:0 0 14px;}
+  .row{
+    background:#fff; border:1px solid var(--line); border-radius:12px;
+    padding:18px 22px; display:flex; align-items:center; justify-content:space-between;
+    gap:16px; margin-bottom:12px;
+  }
+  .row .rname{font-size:19px; font-weight:700;}
+  .row .rmeta{font-size:15px; color:var(--muted); margin-top:3px;}
+  .pill{
+    display:inline-flex; align-items:center; gap:7px; border-radius:999px;
+    padding:6px 14px; font-size:15px; font-weight:700; margin-right:8px;
+  }
+  .pill .d{width:11px; height:11px; border-radius:50%;}
+  .pill.red{background:var(--redbg); color:#9c2b2b;} .pill.red .d{background:var(--red);}
+  .pill.amber{background:var(--amberbg); color:#8a6100;} .pill.amber .d{background:var(--amber);}
+  .pill.green{background:var(--greenbg); color:#1f6e3f;} .pill.green .d{background:var(--green);}
+  .btn-ver{
+    background:var(--teal); color:#fff; border:0; border-radius:10px;
+    padding:14px 22px; font-size:17px; font-weight:700; cursor:pointer; white-space:nowrap;
+  }
+  .btn-voltar{
+    background:#fff; border:2px solid var(--teal); color:var(--teal);
+    border-radius:10px; padding:12px 22px; font-size:17px; font-weight:700;
+    cursor:pointer; margin-bottom:22px;
+  }
+  .counts{display:flex; align-items:center; gap:6px;}
+
+  /* ---------- Student list ---------- */
+  .legend{
+    display:flex; gap:22px; flex-wrap:wrap; background:#fff; border:1px solid var(--line);
+    border-radius:12px; padding:16px 22px; margin-bottom:22px;
+  }
+  .legend .item{display:flex; align-items:center; gap:9px; font-size:16px;}
+  .legend .d{width:15px; height:15px; border-radius:50%;}
+  .stu{
+    background:#fff; border:1px solid var(--line); border-radius:12px;
+    padding:18px 22px; display:flex; align-items:center; gap:20px; margin-bottom:12px;
+  }
+  .stu .left{width:150px;}
+  .stu .sname{font-size:19px; font-weight:700;}
+  .stu .sturma{font-size:15px; color:var(--muted); margin-top:3px;}
+  .stu .status{width:150px;}
+  .stu .reason{flex:1; font-size:17px;}
+  .stu .reason small{display:block; color:var(--muted); font-size:14px; margin-top:2px;}
+  .btn-detalhe{
+    background:#fff; border:2px solid var(--line); color:var(--ink);
+    border-radius:10px; padding:12px 18px; font-size:16px; font-weight:600;
+    cursor:pointer; white-space:nowrap;
+  }
+
+  /* ---------- Design note ---------- */
+  .note{
+    margin:30px 40px 0; background:#EEF3FA; border:1px dashed #A9BBD6;
+    border-radius:10px; padding:16px 20px; font-size:14px; color:#3b4a63; line-height:1.55;
+  }
+  .note b{color:var(--teal);}
+  .foot{padding:22px 40px 34px;}
+
+  /* ---------- Detalhe do aluno (Tela 4) ---------- */
+  .detail-header{
+    background:#fff; border:1px solid var(--line); border-radius:12px;
+    padding:22px 26px; margin-bottom:20px;
+    display:flex; align-items:center; gap:20px; flex-wrap:wrap;
+  }
+  .det-badge{
+    display:flex; align-items:center; gap:10px; padding:10px 20px;
+    border-radius:10px; font-size:18px; font-weight:800;
+  }
+  .det-badge.red{background:var(--redbg);color:var(--red-t,#9c2b2b);}
+  .det-badge.amber{background:var(--amberbg);color:var(--amber-t,#8a6100);}
+  .det-badge.green{background:var(--greenbg);color:var(--green-t,#1f6e3f);}
+  .det-badge .bd{width:18px;height:18px;border-radius:50%;}
+  .det-badge.red .bd{background:var(--red);} .det-badge.amber .bd{background:var(--amber);} .det-badge.green .bd{background:var(--green);}
+  .det-info{flex:1;}
+  .det-name{font-size:24px;font-weight:800;}
+  .det-meta{font-size:15px;color:var(--muted);margin-top:3px;}
+  .det-score{text-align:center;}
+  .det-score .num{font-size:50px;font-weight:900;line-height:1;color:var(--red);}
+  .det-score .cap{font-size:13px;color:var(--muted);}
+  .alert-wf{border-radius:12px;padding:16px 20px;margin-bottom:18px;}
+  .alert-wf.red{background:var(--redbg);border:1.5px solid #f0a0a0;}
+  .alert-wf h4{font-size:16px;font-weight:700;margin-bottom:4px;}
+  .alert-wf p{font-size:14px;line-height:1.5;color:var(--ink);}
+  .cards2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+  .card-wf{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 22px;}
+  .card-wf h4{font-size:16px;font-weight:700;margin-bottom:14px;}
+  .prow{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+  .plbl{font-size:13px;font-weight:600;width:90px;flex-shrink:0;color:var(--muted);}
+  .ptrack{flex:1;height:16px;background:var(--gray);border-radius:999px;overflow:hidden;}
+  .pfill{height:100%;border-radius:999px;}
+  .pval{font-size:13px;font-weight:700;width:40px;text-align:right;flex-shrink:0;}
+  .drow{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+  .dlbl{font-size:13px;width:80px;flex-shrink:0;color:var(--muted);}
+  .dbars{flex:1;display:flex;gap:4px;}
+  .dbar{flex:1;}
+  .dbarlbl{font-size:11px;color:var(--muted);margin-bottom:2px;}
+  .dtrack{height:16px;background:var(--gray);border-radius:4px;overflow:hidden;}
+  .dfill{height:100%;border-radius:4px;}
+  .dval{font-size:12px;font-weight:700;text-align:center;margin-top:2px;}
+  .acoes{list-style:none;border-top:1px solid var(--gray);margin-top:4px;}
+  .acoes li{padding:12px 0;border-bottom:1px solid var(--gray);font-size:14px;display:flex;gap:10px;align-items:flex-start;line-height:1.4;}
+  .acoes li:last-child{border-bottom:none;}
+  .aico{font-size:18px;flex-shrink:0;}
+
+</style>
+</head>
+<body>
+<div class="wf-ribbon">WIREFRAME</div>
+
+<!-- ============ SCREEN 1: LOGIN ============ -->
+<div class="frame">
+  <div class="browserbar">
+    <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    <span class="urlbox">alertaescolar.bomjesusdalapa.ba.gov.br</span>
+  </div>
+
+  <div id="login" class="screen active">
+    <div class="login-wrap">
+      <div class="login-card">
+        <div class="logo-ph">Sistema de Alerta<br>de Risco Escolar</div>
+        <label class="big">Usuário</label>
+        <div class="field ph">seu.nome</div>
+        <label class="big">Senha</label>
+        <div class="field ph">••••••••</div>
+        <button class="btn-primary" onclick="go('rede')">Entrar</button>
+        <p class="help">Use o usuário e a senha que você recebeu da secretaria.<br>
+        Esqueceu a senha? Fale com a secretaria.</p>
+      </div>
+    </div>
+    <div class="note">
+      <b>Por que assim:</b> uma tela só, dois campos e um botão grande. Nada de menus,
+      cadastro ou opções extras. O texto de ajuda está em linguagem direta e diz exatamente
+      o que fazer se algo der errado.
+    </div>
+    <div class="foot"></div>
+  </div>
+
+  <!-- ============ SCREEN 2: VISÃO DA REDE ============ -->
+  <div id="rede" class="screen">
+    <div class="appbar">
+      <div class="brand"><span class="mark">▣</span> Alerta de Risco Escolar</div>
+      <div class="who"><span class="name">Olá, Maria (Secretaria)</span>
+        <button class="btn-sair" onclick="go('login')">Sair</button></div>
+    </div>
+    <div class="body">
+      <h1 class="page">Visão geral da rede</h1>
+      <p class="sub">Situação dos alunos neste bimestre</p>
+
+      <div class="filters">
+        <div class="selectbox"><span><span class="lbl">Bimestre</span><br><span class="val">2º bimestre</span></span><span class="car">▾</span></div>
+        <div class="selectbox"><span><span class="lbl">Escola</span><br><span class="val">Todas as escolas</span></span><span class="car">▾</span></div>
+      </div>
+
+      <div class="stats">
+        <div class="stat red"><div class="num">320</div><div class="cap">Risco alto<small>precisam de atenção urgente</small></div></div>
+        <div class="stat amber"><div class="num">540</div><div class="cap">Atenção<small>de olho nesses alunos</small></div></div>
+        <div class="stat green"><div class="num">14.140</div><div class="cap">Em dia<small>seguindo bem</small></div></div>
+      </div>
+
+      <div class="section-title">Escolas que mais precisam de atenção</div>
+
+      <div class="row">
+        <div><div class="rname">Escola Municipal João Ribeiro</div><div class="rmeta">380 alunos</div></div>
+        <div class="counts">
+          <span class="pill red"><span class="d"></span>28 risco alto</span>
+          <span class="pill amber"><span class="d"></span>41 atenção</span>
+          <button class="btn-ver" onclick="go('escola')">Ver alunos ›</button>
+        </div>
+      </div>
+      <div class="row">
+        <div><div class="rname">Escola Municipal Santa Rita</div><div class="rmeta">295 alunos</div></div>
+        <div class="counts">
+          <span class="pill red"><span class="d"></span>22 risco alto</span>
+          <span class="pill amber"><span class="d"></span>33 atenção</span>
+          <button class="btn-ver" onclick="go('escola')">Ver alunos ›</button>
+        </div>
+      </div>
+      <div class="row">
+        <div><div class="rname">Escola Municipal Vale do Sol</div><div class="rmeta">410 alunos</div></div>
+        <div class="counts">
+          <span class="pill red"><span class="d"></span>19 risco alto</span>
+          <span class="pill amber"><span class="d"></span>44 atenção</span>
+          <button class="btn-ver" onclick="go('escola')">Ver alunos ›</button>
+        </div>
+      </div>
+      <div class="row">
+        <div><div class="rname">Escola Municipal Boa Vista</div><div class="rmeta">265 alunos</div></div>
+        <div class="counts">
+          <span class="pill red"><span class="d"></span>15 risco alto</span>
+          <span class="pill amber"><span class="d"></span>29 atenção</span>
+          <button class="btn-ver" onclick="go('escola')">Ver alunos ›</button>
+        </div>
+      </div>
+    </div>
+    <div class="note">
+      <b>Por que assim:</b> as três caixas coloridas respondem "como está a rede?" num relance.
+      As cores vêm sempre com o número e a palavra escrita (Risco alto, Atenção, Em dia), então
+      funciona mesmo para quem não associa cor a significado. A lista já vem ordenada pela escola
+      que mais precisa, e cada linha tem um único botão claro: <b>Ver alunos</b>.
+    </div>
+    <div class="foot"></div>
+  </div>
+
+  <!-- ============ SCREEN 3: LISTA DA ESCOLA ============ -->
+  <div id="escola" class="screen">
+    <div class="appbar">
+      <div class="brand"><span class="mark">▣</span> Alerta de Risco Escolar</div>
+      <div class="who"><span class="name">Olá, Maria (Secretaria)</span>
+        <button class="btn-sair" onclick="go('login')">Sair</button></div>
+    </div>
+    <div class="body">
+      <button class="btn-voltar" onclick="go('rede')">‹ Voltar para a rede</button>
+      <h1 class="page">Escola Municipal João Ribeiro</h1>
+      <p class="sub">Alunos que precisam de atenção — 2º bimestre</p>
+
+      <div class="legend">
+        <div class="item"><span class="d" style="background:var(--red)"></span> <b>Risco alto</b> — agir agora</div>
+        <div class="item"><span class="d" style="background:var(--amber)"></span> <b>Atenção</b> — acompanhar de perto</div>
+        <div class="item"><span class="d" style="background:var(--green)"></span> <b>Em dia</b> — seguindo bem</div>
+      </div>
+
+      <div class="stu">
+        <div class="left"><div class="sname">Ana Clara Sousa</div><div class="sturma">6º ano B</div></div>
+        <div class="status"><span class="pill red"><span class="d"></span>Risco alto</span></div>
+        <div class="reason">Faltou a muitas aulas<small>18 faltas neste bimestre (presença abaixo de 75%)</small></div>
+        <button class="btn-detalhe" onclick="go('aluno')">Ver detalhes</button>
+      </div>
+      <div class="stu">
+        <div class="left"><div class="sname">Pedro Henrique Lima</div><div class="sturma">7º ano A</div></div>
+        <div class="status"><span class="pill red"><span class="d"></span>Risco alto</span></div>
+        <div class="reason">Notas caindo e faltas subindo<small>média caiu de 6,5 para 4,0; 12 faltas</small></div>
+        <button class="btn-detalhe" onclick="go('aluno')">Ver detalhes</button>
+      </div>
+      <div class="stu">
+        <div class="left"><div class="sname">Juliana Alves</div><div class="sturma">8º ano C</div></div>
+        <div class="status"><span class="pill amber"><span class="d"></span>Atenção</span></div>
+        <div class="reason">Notas começando a cair<small>média passou de 7,0 para 5,5</small></div>
+        <button class="btn-detalhe" onclick="go('aluno')">Ver detalhes</button>
+      </div>
+      <div class="stu">
+        <div class="left"><div class="sname">Marcos Vinícius Rocha</div><div class="sturma">9º ano A</div></div>
+        <div class="status"><span class="pill amber"><span class="d"></span>Atenção</span></div>
+        <div class="reason">Dois anos mais velho que a turma<small>atraso de idade-série — risco de desânimo</small></div>
+        <button class="btn-detalhe" onclick="go('aluno')">Ver detalhes</button>
+      </div>
+    </div>
+    <div class="note">
+      <b>Por que assim:</b> para a diretora, o que importa é <b>quem</b> e <b>por quê</b>. Cada aluno
+      mostra a situação em cor + palavra e o motivo em linguagem do dia a dia ("Faltou a muitas aulas"),
+      com o número técnico embaixo, menor. Um botão só por aluno. O botão grande <b>Voltar para a rede</b>
+      deixa claro como sair desta tela.
+    </div>
+    <div class="foot"></div>
+  </div>
+
+  <!-- ============ SCREEN 4: DETALHE DO ALUNO ============ -->
+  <div id="aluno" class="screen">
+    <div class="appbar">
+      <div class="brand"><span class="mark">▣</span> Alerta de Risco Escolar</div>
+      <div class="who"><span class="name">Olá, Maria (Secretaria)</span>
+        <button class="btn-sair" onclick="go('login')">Sair</button></div>
+    </div>
+    <div class="body">
+      <button class="btn-voltar" onclick="go('escola')">‹ Voltar para a escola</button>
+
+      <!-- Cabeçalho do aluno -->
+      <div class="detail-header">
+        <div class="det-badge red"><span class="bd"></span>Risco alto</div>
+        <div class="det-info">
+          <div class="det-name">Ana Clara Sousa</div>
+          <div class="det-meta">6º ano B · Escola Municipal João Ribeiro</div>
+        </div>
+        <div class="det-score">
+          <div class="num">80</div>
+          <div class="cap">score de risco</div>
+        </div>
+      </div>
+
+      <!-- Alerta -->
+      <div class="alert-wf red">
+        <h4>⚠️ Atenção urgente necessária</h4>
+        <p>Ana Clara Sousa está com risco alto de evasão. Presença de 67% (abaixo de 75%); média caiu 1,5 ponto. Recomenda-se contato imediato com a família e registro de intervenção.</p>
+      </div>
+
+      <!-- Frequência + Notas -->
+      <div class="cards2">
+        <div class="card-wf">
+          <h4>Frequência por bimestre</h4>
+          <div class="prow">
+            <div class="plbl">1.º bimestre</div>
+            <div class="ptrack"><div class="pfill" style="width:88%;background:var(--green)"></div></div>
+            <div class="pval" style="color:var(--green)">88%</div>
+          </div>
+          <div class="prow">
+            <div class="plbl">2.º bimestre</div>
+            <div class="ptrack"><div class="pfill" style="width:67%;background:var(--red)"></div></div>
+            <div class="pval" style="color:var(--red)">67%</div>
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin-top:8px">18 faltas neste bimestre (mínimo legal: 75%)</p>
+        </div>
+        <div class="card-wf">
+          <h4>Notas por disciplina</h4>
+          <div class="drow">
+            <div class="dlbl">Português</div>
+            <div class="dbars">
+              <div class="dbar"><div class="dbarlbl">1.º</div><div class="dtrack"><div class="dfill" style="width:70%;background:var(--amber)"></div></div><div class="dval" style="color:var(--amber)">7,0</div></div>
+              <div class="dbar"><div class="dbarlbl">2.º</div><div class="dtrack"><div class="dfill" style="width:50%;background:var(--red)"></div></div><div class="dval" style="color:var(--red)">5,0 ↓</div></div>
+            </div>
+          </div>
+          <div class="drow">
+            <div class="dlbl">Matemática</div>
+            <div class="dbars">
+              <div class="dbar"><div class="dbarlbl">1.º</div><div class="dtrack"><div class="dfill" style="width:65%;background:var(--amber)"></div></div><div class="dval" style="color:var(--amber)">6,5</div></div>
+              <div class="dbar"><div class="dbarlbl">2.º</div><div class="dtrack"><div class="dfill" style="width:40%;background:var(--red)"></div></div><div class="dval" style="color:var(--red)">4,0 ↓</div></div>
+            </div>
+          </div>
+          <div class="drow">
+            <div class="dlbl">Ciências</div>
+            <div class="dbars">
+              <div class="dbar"><div class="dbarlbl">1.º</div><div class="dtrack"><div class="dfill" style="width:72%;background:var(--amber)"></div></div><div class="dval" style="color:var(--amber)">7,2</div></div>
+              <div class="dbar"><div class="dbarlbl">2.º</div><div class="dtrack"><div class="dfill" style="width:55%;background:var(--amber)"></div></div><div class="dval" style="color:var(--amber)">5,5 ↓</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ações sugeridas -->
+      <div class="card-wf">
+        <h4>Ações sugeridas</h4>
+        <ul class="acoes">
+          <li><span class="aico">📞</span><div><b>Contato imediato com a família</b><br><span style="color:var(--muted)">Ligue ou envie bilhete para os responsáveis ainda esta semana, explicando a situação.</span></div></li>
+          <li><span class="aico">📅</span><div><b>Registro de frequência crítica</b><br><span style="color:var(--muted)">Presença de 67% está abaixo do mínimo legal (75%). Registrar no sistema e notificar Conselho Tutelar se necessário.</span></div></li>
+          <li><span class="aico">📚</span><div><b>Reforço escolar prioritário</b><br><span style="color:var(--muted)">Média caindo em Português e Matemática. Oferecer aulas de reforço ou encaminhar para sala de apoio.</span></div></li>
+          <li><span class="aico">📉</span><div><b>Identificar causa da queda nas notas</b><br><span style="color:var(--muted)">Conversar com o aluno e professores para entender se houve mudança em casa ou dificuldade específica.</span></div></li>
+        </ul>
+      </div>
+    </div>
+    <div class="note">
+      <b>Por que assim:</b> a tela de detalhe responde três perguntas em segundos:
+      <b>quem é</b> (nome + turma), <b>por que está em risco</b> (alerta em linguagem simples)
+      e <b>o que fazer</b> (ações concretas ordenadas por urgência). Os gráficos de barras
+      mostram a evolução sem precisar de eixos ou legendas — a cor já diz se é bom ou ruim.
+      O botão Voltar está sempre visível no topo.
+    </div>
+    <div class="foot"></div>
+  </div>
+
+</div>
+
+<script>
+  function go(id){
+    document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0,0);
+  }
+</script>
+</body>
+</html>

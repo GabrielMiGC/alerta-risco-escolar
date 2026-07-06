@@ -1,0 +1,7 @@
+pandas>=2.0
+numpy>=1.24
+SQLAlchemy>=2.0
+psycopg2-binary>=2.9
+# Faker>=24.0  # não mais necessário (gerador v2 usa nomes embutidos)
+pdfplumber>=0.11
+flask>=3.0
